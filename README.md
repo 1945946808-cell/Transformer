@@ -78,22 +78,37 @@ Transformer 的默认设置为按时间顺序取约 80% 训练、约 20% 评估�
 部分输出文件名写死为 `Daily` 或 `5Minutes`，修改输入后文件名仍沿用原值。每次运行结束后，按品种、粒度和模型归档结果，避免后续运行覆盖文件。
 
 
-## 复现甲醇交易回测
+复现甲醇交易回测
 
-论文回测使用 **2024 年甲醇日度预测及对应的分钟行情**。当前项目目录缺少回测脚本直接读取的两个文件。若已留存论文实验输入，将它们放在仓库根目录：
+回测使用 **2024 年甲醇日度 OHLC 预测和同一批交易日的分钟行情**。所有命令从仓库根目录执行。
 
-| 文件 | 输入要求 |
+| 文件 | 准备方式 |
 | --- | --- |
-| `2024daily_ohlc.csv` | 前九列依次为交易日期、四列预测 OHLC、四列真实 OHLC。两组价格都使用开、高、低、收顺序 |
-| `2024_MA.CZC.xlsx` | 包含 `Data`（分钟时间戳）、`open`、`high`、`low`、`close` 五列。可从原始甲醇分钟数据筛出实际参与回测的日期并整理列名 |
+| `2024daily_ohlc.csv` | 用 2024 年以前的甲醇日度数据训练 Transformer，再逐日预测 2024 年的 OHLC，按下文格式导出到仓库根目录 |
+| `data/2024_MA.CZC.xlsx` | 已准备好的分钟行情，包含 `Data`（分钟时间戳）、`open`、`high`、`low`、`close`。回测脚本从根目录读取，将文件复制到根目录后运行 |
 
-回测脚本按行位置将预测与按日期分组的分钟数据配对。运行前确认预测日期升序且无重复，两份输入的交易日期逐日一致。运行后，根目录会生成 `backtest_results_Methanol.csv` 和 `backtest_summary_Methanol.csv`，启用参数搜索时还会生成 `alpha_beta_optimization_results.csv`。
+### 生成 2024 年日度预测
+
+调整 `strategy/predict1.py`，以 `data/MA.CZ_OHLC data/daily_ohlc_result.csv` 为输入，使用其中的 `日期` 列标记预测目标日。脚本当前采用 80/20 切分，运行前需将训练、验证及预测改为以下日期划分。
+
+1. **训练与选模。** 按交易日期升序排序。用 2024 年 1 月 1 日之前的数据训练，并在这段数据内留出验证集选模。归一化参数仅从训练集计算，验证和预测沿用这些参数。
+2. **逐日预测。** 使用选定的模型，对 2024 年每个交易日做一步预测。每次只输入目标日之前已收盘的交易日行情。首个交易日的输入窗口接续 2023 年末的历史数据，之后的窗口可以纳入已经收盘的 2024 年行情。
+3. **导出。** 将预测结果按目标交易日与真实 OHLC 合并，每天一行，按日期升序保存为 `2024daily_ohlc.csv`。真实 OHLC 用于回测。CSV 列顺序如下。
+
+```csv
+日期,预测_open,预测_high,预测_low,预测_close,真实_open,真实_high,真实_low,真实_close
+```
+
+### 运行回测
+
+回测脚本按行位置将日度预测与分钟行情分组配对。运行前确认预测日期无重复，并核对两份文件覆盖的交易日逐日一致。
 
 ```powershell
+Copy-Item -LiteralPath "data/2024_MA.CZC.xlsx" -Destination "2024_MA.CZC.xlsx"
 & $python -X utf8 strategy/strategy.py
 ```
 
-如需用当前代码重跑一组回测，可先运行 `strategy/predict1.py` 生成 `transformer_prediction_results.csv`。使用现有日度 CSV 时，先将该脚本 `get_val_dates()` 中的 `['Data']` 改为 `['日期']`。默认按 80/20 切分得到的是当前样本末段预测。若要用这组结果回测，将 `strategy.py` 的预测文件名改为实际导出的文件名，并按导出日期筛选分钟行情。要逐表复现论文 2024 年回测，仍需提供原预测文件，或补齐能重建该文件的训练与预测配置。
+脚本在根目录生成 `backtest_results_Methanol.csv` 和 `backtest_summary_Methanol.csv`。启用参数搜索时，还会生成 `alpha_beta_optimization_results.csv`。
 
 ## 结果比较
 
