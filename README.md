@@ -78,15 +78,6 @@ Transformer 的默认设置为按时间顺序取约 80% 训练、约 20% 评估�
 
 部分输出文件名写死为 `Daily` 或 `5Minutes`，修改输入后文件名仍沿用原值。每次运行结束后，按品种、粒度和模型归档结果，避免后续运行覆盖文件。
 
-## 从分钟数据重新聚合（可选）
-
-将 `data/data_25%.py` 主流程中的 `file_path` 改为 `"data/original data/MA.CZC.xlsx"`，然后运行以下命令。切换品种时使用相应的 XLSX 文件。输入前五列依次为时间、开盘、最高、最低、收盘。
-
-```powershell
-& $python -X utf8 "data/data_25%.py"
-```
-
-脚本输出到 `multi_period_output/`，包括各粒度的 `*_ohlc_with_percentiles.csv` 和汇总 Excel。复跑预测时，优先使用现有的 `*_ohlc_result.csv`。若要改用新聚合结果，先核对交易时段、日期、OHLC 列顺序及样本数，再将预测入口指向对应文件。
 
 ## 复现甲醇交易回测
 
