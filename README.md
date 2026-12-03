@@ -1,6 +1,6 @@
-基于 Transformer 框架的金融资产日内价格预测研究
+## 基于 Transformer 框架的金融资产日内价格预测研究
 
-本项目对应彭楚涵的西南交通大学本科毕业论文（2026 年）。项目使用 Transformer 联合预测期货的开盘价、最高价、最低价和收盘价（OHLC），以 Naive、SVR、随机森林、LSTM 和 GRU 为基准，并以甲醇日度 OHLC 预测为输入研究交易策略。
+项目使用 Transformer 联合预测期货的开盘价、最高价、最低价和收盘价（OHLC），以 Naive、SVR、随机森林、LSTM 和 GRU 为基准，并以甲醇日度 OHLC 预测为输入研究交易策略。
 
 ## 数据与目录
 
