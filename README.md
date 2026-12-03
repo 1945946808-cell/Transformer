@@ -9,6 +9,7 @@
 | 路径 | 内容 |
 | --- | --- |
 | `data/original data/` | 三个品种的原始分钟数据，格式为 XLSX |
+| `data/2024_MA.CZC.xlsx` | 2024年甲醇高频OHLC数据，格式为 XLSX |
 | `data/MA.CZ_OHLC data/` | 甲醇 OHLC CSV |
 | `data/SA.CZC_OHLC data/` | 纯碱 OHLC CSV |
 | `data/SC.INE_OHLC data/` | 原油 OHLC CSV |
